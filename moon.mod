@@ -5,7 +5,7 @@ version = "0.1.1"
 readme = "README.mbt.md"
 
 import {
-  "moonbitlang/async@0.19.2",
+  "moonbitlang/async@0.20.3",
 }
 
 repository = "https://github.com/justjavac/moonbit-ci"
@@ -28,6 +28,4 @@ preferred_target = "native"
 
 supported_targets = "+native"
 
-options(
-  source: "src",
-)
+source = "src"
