@@ -24,6 +24,15 @@ pub(all) struct Info {
 } derive(Eq, ToJson, Debug)
 
 ///|
+pub extend Info with Eq::{equal, not_equal}
+
+///|
+pub extend Info with @debug.Debug::{to_repr}
+
+///|
+pub extend Info with ToJson::{to_json}
+
+///|
 /// Return an empty result for a named provider.
 fn base_info(name : String, service : String, is_ci~ : Bool) -> Info {
   {

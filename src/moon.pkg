@@ -1,7 +1,7 @@
 import {
   "moonbitlang/async/fs",
-  "moonbitlang/async/io",
   "moonbitlang/async/process",
+  "moonbitlang/core/debug",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
@@ -9,7 +9,6 @@ import {
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
-  "moonbitlang/core/json",
 } for "test"
 
 supported_targets = "+native"

@@ -5,7 +5,7 @@ version = "0.1.1"
 readme = "README.mbt.md"
 
 import {
-  "moonbitlang/async@0.20.3",
+  "moonbitlang/async@0.22.4",
 }
 
 repository = "https://github.com/justjavac/moonbit-ci"
