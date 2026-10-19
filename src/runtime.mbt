@@ -10,7 +10,7 @@ priv struct GithubPrEvent {
 ///
 /// If no known provider is detected, this falls back to local git metadata and
 /// sets `is_ci` from the generic `CI` environment variable.
-pub async fn env_ci(cwd? : String = ".") -> Info {
+pub async fn env_ci(cwd~ : String = ".") -> Info {
   env_ci_from(@env.get_env_vars(), cwd~)
 }
 
@@ -23,7 +23,7 @@ pub async fn env_ci(cwd? : String = ".") -> Info {
 /// fill `commit` and `branch`, matching the fallback behavior of `deno-ci`.
 pub async fn env_ci_from(
   env : Map[String, String],
-  cwd? : String = ".",
+  cwd~ : String = ".",
 ) -> Info {
   if env_has(env, "GITHUB_ACTION") {
     let pr_event = if env_get(env, "GITHUB_EVENT_NAME") == Some("pull_request") {
@@ -37,7 +37,7 @@ pub async fn env_ci_from(
   if env_has(env, "CODEBUILD_BUILD_ID") {
     let head = git_head(env, cwd)
     let branch = git_branch(env, cwd)
-    return { ..codebuild_info(env), commit: head, branch }
+    return { ..codebuild_info(env), commit: head, branch, }
   }
 
   if env_has(env, "JENKINS_URL") {
@@ -56,19 +56,19 @@ pub async fn env_ci_from(
 
 ///|
 /// Return whether the current process appears to be running in CI.
-pub async fn is_ci(cwd? : String = ".") -> Bool {
+pub async fn is_ci(cwd~ : String = ".") -> Bool {
   env_ci(cwd~).is_ci
 }
 
 ///|
 /// Return the current CI service identifier, or `unknown` for the git fallback.
-pub async fn service(cwd? : String = ".") -> String {
+pub async fn service(cwd~ : String = ".") -> String {
   env_ci(cwd~).service
 }
 
 ///|
 /// Return the current CI service display name, or `unknown` for the git fallback.
-pub async fn name(cwd? : String = ".") -> String {
+pub async fn name(cwd~ : String = ".") -> String {
   env_ci(cwd~).name
 }
 
@@ -178,7 +178,7 @@ fn parse_github_pr_event(json : Json) -> GithubPrEvent? {
               branch_from_ref(json_stringish(base_fields.get("ref")))
             _ => None
           }
-          Some({ branch, pr })
+          Some({ branch, pr, })
         }
         _ => None
       }

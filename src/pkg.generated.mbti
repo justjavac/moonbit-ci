@@ -38,8 +38,11 @@ pub(all) struct Info {
   slug : String?
   root : String?
 } derive(Eq, ToJson, @debug.Debug)
+pub fn Info::equal(Self, Self) -> Bool
+pub fn Info::not_equal(Self, Self) -> Bool
+pub fn Info::to_json(Self) -> Json
+pub fn Info::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
 // Traits
-
