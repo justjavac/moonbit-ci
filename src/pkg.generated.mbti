@@ -3,6 +3,7 @@ package "justjavac/ci"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -21,6 +22,7 @@ pub async fn service(cwd? : String) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Info {
   name : String
   service : String
@@ -37,10 +39,10 @@ pub(all) struct Info {
   pr_branch : String?
   slug : String?
   root : String?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Info::equal(Self, Self) -> Bool
 pub fn Info::not_equal(Self, Self) -> Bool
-pub fn Info::to_json(Self) -> Json
+pub fn Info::to_json(Self) -> @json.Json
 pub fn Info::to_repr(Self) -> @debug.Repr
 
 // Type aliases
