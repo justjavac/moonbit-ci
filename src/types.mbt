@@ -5,6 +5,7 @@
 /// human-readable service name and `service` is a stable lowercase identifier.
 /// `is_ci` is always present so callers can distinguish a local git fallback
 /// from a real CI service.
+#derive(Eq, ToJson, Debug)
 pub(all) struct Info {
   name : String
   service : String
@@ -21,7 +22,7 @@ pub(all) struct Info {
   pr_branch : String?
   slug : String?
   root : String?
-} derive(Eq, ToJson, Debug)
+}
 
 ///|
 pub extend Info with Eq::{equal, not_equal}
