@@ -28,7 +28,7 @@ pub fn detect_from_env(env : Map[String, String]) -> Info? {
     Some(codeship_info(env))
   } else if env_has(env, "DRONE") {
     Some(drone_info(env))
-  } else if env_has(env, "GITHUB_ACTION") {
+  } else if env_has(env, "GITHUB_ACTIONS") || env_has(env, "GITHUB_ACTION") {
     Some(github_info(env, pr_event=None))
   } else if env_has(env, "GITLAB_CI") {
     Some(gitlab_info(env))
@@ -352,27 +352,40 @@ fn drone_info(env : Map[String, String]) -> Info {
 
 ///|
 fn github_info(env : Map[String, String], pr_event~ : GithubPrEvent?) -> Info {
-  let is_pr = env_get(env, "GITHUB_EVENT_NAME") == Some("pull_request")
-  let ref_branch = branch_from_ref(env_get(env, "GITHUB_REF"))
-  let event_branch = match pr_event {
-    Some(event) => event.branch
+  let event_name = env_get(env, "GITHUB_EVENT_NAME")
+  let is_pr = event_name == Some("pull_request") ||
+    event_name == Some("pull_request_target")
+  let git_ref = env_get(env, "GITHUB_REF")
+  let ref_branch = branch_from_ref(git_ref)
+  let ref_tag = match git_ref {
+    Some(value) => value.strip_prefix("refs/tags/")
     None => None
   }
-  let event_pr = match pr_event {
-    Some(event) => event.pr
-    None => None
+  let event_branch = match (is_pr, pr_event) {
+    (true, Some(event)) => event.branch
+    _ => None
   }
+  let event_pr = match (is_pr, pr_event) {
+    (true, Some(event)) => event.pr
+    _ => None
+  }
+  let base_branch = optional_or(env_get(env, "GITHUB_BASE_REF"), event_branch)
+  let head_branch = env_get(env, "GITHUB_HEAD_REF")
   {
     ..base_info("GitHub Actions", "github", is_ci=true),
     commit: env_get(env, "GITHUB_SHA"),
+    tag: match ref_tag {
+      Some(tag) => Some(tag.to_owned())
+      None => None
+    },
     is_pr: Some(is_pr),
     branch: if is_pr {
-      optional_or(event_branch, ref_branch)
+      optional_or(base_branch, ref_branch)
     } else {
       ref_branch
     },
     pr_branch: if is_pr {
-      ref_branch
+      optional_or(head_branch, ref_branch)
     } else {
       None
     },

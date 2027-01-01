@@ -163,3 +163,39 @@ async test "falls back to unknown service outside known providers" {
   inspect(info.service, content="unknown")
   inspect(info.is_ci, content="false")
 }
+
+///|
+test "detects GitHub Actions from GITHUB_ACTIONS and resolves tags" {
+  let info = expect_info(
+    @ci.detect_from_env(
+      test_env([
+        ("GITHUB_ACTIONS", "true"),
+        ("GITHUB_REF", "refs/tags/v1.2.3"),
+        ("GITHUB_SHA", "abc123"),
+        ("GITHUB_REPOSITORY", "justjavac/ci"),
+      ]),
+    ),
+  )
+  inspect(info.service, content="github")
+  inspect(expect_some(info.tag), content="v1.2.3")
+  assert_true(info.branch is None)
+}
+
+///|
+async test "reads GitHub pull request head and base refs from env" {
+  let info = @ci.env_ci_from(
+    test_env([
+      ("GITHUB_ACTIONS", "true"),
+      ("GITHUB_EVENT_NAME", "pull_request"),
+      ("GITHUB_REF", "refs/pull/42/merge"),
+      ("GITHUB_HEAD_REF", "feature-x"),
+      ("GITHUB_BASE_REF", "main"),
+      ("GITHUB_SHA", "abc123"),
+    ]),
+    cwd="_build/no-such-ci-repo",
+  )
+  inspect(info.service, content="github")
+  inspect(expect_some_bool(info.is_pr), content="true")
+  inspect(expect_some(info.branch), content="main")
+  inspect(expect_some(info.pr_branch), content="feature-x")
+}
